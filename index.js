@@ -52,8 +52,25 @@ module.exports = exports.default = function emailPrompt({
     // To make `for..of` work with buble
     const _domains = Array.from(domains)
 
+    // A data event can contain pasted text and several keystrokes. Match
+    // longer sequences first so an arrow key remains one editing action.
+    const keys = Array.from(new Set([].concat(
+      Array.from(autoCompleteChars), Array.from(resolveChars), Array.from(abortChars),
+      ['\x1b[D', '\x1b[C', '\x08', '\x7f']
+    ))).filter(key => typeof key === 'string' && key.length)
+    keys.sort((a, b) => b.length - a.length)
+    const separator = new RegExp('(' + keys.map(key =>
+      key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    ).join('|') + ')')
+    let settled = false
     const ondata = v => {
-      const s = v.toString()
+      for (const part of v.toString().split(separator)) {
+        if (settled) break
+        if (part) handleInput(part)
+      }
+    }
+
+    const handleInput = s => {
 
       // Abort upon ctrl+C
       if (abortChars.has(s)) {
@@ -89,12 +106,14 @@ module.exports = exports.default = function emailPrompt({
           }
 
           if (!allowInvalidChars) {
-            // Disallow more than one @
-            if (/@/.test(val) && s === '@') {
+            if (/[^A-z0-9-+_.@]/.test(s)) {
               return
             }
 
-            if (/[^A-z0-9-+_.@]/.test(s)) {
+            // Keep only the first @, including when several keys arrive together.
+            const keepThrough = /@/.test(val) ? 0 : s.indexOf('@') + 1
+            s = s.slice(0, keepThrough) + s.slice(keepThrough).replace(/@/g, '')
+            if (!s) {
               return
             }
           }
@@ -134,6 +153,7 @@ module.exports = exports.default = function emailPrompt({
     }
 
     const restore = () => {
+      settled = true
       process.stdin.setRawMode(isRaw)
       process.stdin.pause()
       process.stdin.removeListener('data', ondata)
