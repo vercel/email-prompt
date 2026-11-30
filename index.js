@@ -106,12 +106,14 @@ module.exports = exports.default = function emailPrompt({
           }
 
           if (!allowInvalidChars) {
-            // Disallow more than one @
-            if (/@/.test(val) && s === '@') {
+            if (/[^A-z0-9-+_.@]/.test(s)) {
               return
             }
 
-            if (/[^A-z0-9-+_.@]/.test(s)) {
+            // Keep only the first @, including when several keys arrive together.
+            const keepThrough = /@/.test(val) ? 0 : s.indexOf('@') + 1
+            s = s.slice(0, keepThrough) + s.slice(keepThrough).replace(/@/g, '')
+            if (!s) {
               return
             }
           }

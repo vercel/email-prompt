@@ -23,6 +23,9 @@ async function run(chunks, options) {
 async function test() {
   assert.strictEqual(await run(['foo@bar.com\r']), 'foo@bar.com')
   assert.strictEqual(await run(['foo@bar.com', '\r']), 'foo@bar.com')
+  assert.strictEqual(await run(['foo@@bar.com\r']), 'foo@bar.com')
+  assert.strictEqual(await run(['foo@', '@bar.com\r']), 'foo@bar.com')
+  assert.strictEqual(await run(['foo@@bar.com\r'], { allowInvalidChars: true }), 'foo@@bar.com')
   assert.strictEqual(await run(['A@G\t\r']), 'a@gmail.com')
   assert.strictEqual(await run(['ac\x1b[Db\x1b[C\r']), 'abc')
   assert.strictEqual(await run(['test::ignored'], { resolveChars: new Set(['::']) }), 'test')
