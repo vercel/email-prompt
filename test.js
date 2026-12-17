@@ -28,7 +28,17 @@ async function test() {
   assert.strictEqual(await run(['foo@@bar.com\r'], { allowInvalidChars: true }), 'foo@@bar.com')
   assert.strictEqual(await run(['A@G\t\r']), 'a@gmail.com')
   assert.strictEqual(await run(['ac\x1b[Db\x1b[C\r']), 'abc')
+  assert.strictEqual(await run(['ac\x1b[', 'Db\x1b', '[C\r']), 'abc')
+  assert.strictEqual(await run(['test:', ':ignored'], { resolveChars: new Set(['::']) }), 'test')
   assert.strictEqual(await run(['test::ignored'], { resolveChars: new Set(['::']) }), 'test')
+  for (const input of ['ac\x1b[Db\x1b[C\r', 'foo@@bar.com\r']) {
+    const expected = input.startsWith('ac') ? 'abc' : 'foo@bar.com'
+    for (let split = 1; split < input.length; split++) {
+      assert.strictEqual(await run([input.slice(0, split), input.slice(split)]), expected)
+    }
+    assert.strictEqual(await run(Array.from(input)), expected)
+  }
+  await assert.rejects(run(['abc!', '!ignored'], { abortChars: new Set(['!!']) }), /User abort/)
   await assert.rejects(run(['abc\x03ignored']), /User abort/)
 }
 

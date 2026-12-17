@@ -59,15 +59,31 @@ module.exports = exports.default = function emailPrompt({
       ['\x1b[D', '\x1b[C', '\x08', '\x7f']
     ))).filter(key => typeof key === 'string' && key.length)
     keys.sort((a, b) => b.length - a.length)
-    const separator = new RegExp('(' + keys.map(key =>
-      key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    ).join('|') + ')')
+    let pending = ''
     let settled = false
     const ondata = v => {
-      for (const part of v.toString().split(separator)) {
-        if (settled) break
-        if (part) handleInput(part)
+      const input = pending + v.toString()
+      pending = ''
+      let textStart = 0
+      let offset = 0
+      while (offset < input.length && !settled) {
+        const key = keys.find(key => input.startsWith(key, offset))
+        if (key) {
+          if (offset > textStart) handleInput(input.slice(textStart, offset))
+          if (!settled) handleInput(key)
+          offset += key.length
+          textStart = offset
+        } else if (keys.some(key => key.startsWith(input.slice(offset)))) {
+          // A terminal sequence can span data events. Keep its unfinished
+          // prefix instead of treating it (and adjacent text) as email input.
+          if (offset > textStart) handleInput(input.slice(textStart, offset))
+          pending = input.slice(offset)
+          return
+        } else {
+          offset++
+        }
       }
+      if (!settled && offset > textStart) handleInput(input.slice(textStart, offset))
     }
 
     const handleInput = s => {
