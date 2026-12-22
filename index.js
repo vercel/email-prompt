@@ -109,14 +109,15 @@ module.exports = exports.default = function emailPrompt({
           const [, _host] = parts
           const host = _host.toLowerCase()
           for (const domain of _domains) {
-            if (host === domain) {
+            const lowerDomain = domain.toLowerCase()
+            if (host === lowerDomain) {
               break
             }
 
-            if (host === domain.substr(0, host.length)) {
-              suggestion = domain.substr(host.length)
+            if (host === lowerDomain.substr(0, host.length)) {
+              suggestion = (forceLowerCase ? lowerDomain : domain).substr(host.length)
               completion = chalk[suggestionColor](suggestion)
-              completion += ansi.cursorBackward(domain.length - host.length)
+              completion += ansi.cursorBackward(suggestion.length)
               break
             }
           }

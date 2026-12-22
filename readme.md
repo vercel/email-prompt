@@ -34,7 +34,7 @@ node demo
 ### Options
 
 - `start` (`String`): the beginning of the prompt. Defaults to `> Enter your email: `
-- `domains` (`Set`): domain names to autocomplete (as `String`). Defaults to:
+- `domains` (`Set`): domain names to autocomplete (as `String`). Matching ignores case. With `forceLowerCase: false`, the suggested suffix keeps the configured spelling. Defaults to:
   - `aol.com`
   - `gmail.com`
   - `google.com`
