@@ -52,10 +52,11 @@ node demo
   - `vercel.com`
 - `forceLowerCase` (`Boolean`): converts all input to lowercase. Defaults to `true`.
 - `suggestionColor` (`String`): a [chalk](https://github.com/chalk/chalk) color. Defaults to `gray`
-- `autocompleteChars` (`Set`): a set of chars that trigger autocompletion. Defaults to:
+- `autocompleteChars` (`Set`): a set of chars that trigger autocompletion. Pass an empty set to disable completion. The existing spelling `autoCompleteChars` takes precedence if both are supplied. Defaults to:
   - ↹ Tab
   - ↵ Return (enter)
   - → Right arrow
+  - Spacebar
 - `resolveChars` (`Set`): a set of chars that resolve the promise. Defaults to ↵return
 - `abortChars` (`Set`): a set of chars that abort the process. Defaults to Ctrl+C
 - `allowInvalidChars` (`Boolean`): controls whether non-email chars are accepted. Defaults to `false`

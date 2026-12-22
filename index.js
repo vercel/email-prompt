@@ -23,12 +23,13 @@ module.exports = exports.default = function emailPrompt({
   ]),
   forceLowerCase = true,
   suggestionColor = 'gray',
-  autoCompleteChars = new Set([
+  autocompleteChars = new Set([
     '\t' /* tab */,
     '\r' /* return */,
     '\x1b[C' /* right arrow */,
     ' ' /* Spacebar */
   ]),
+  autoCompleteChars = autocompleteChars,
   resolveChars = new Set(['\r']),
   abortChars = new Set(['\x03']),
   allowInvalidChars = false
